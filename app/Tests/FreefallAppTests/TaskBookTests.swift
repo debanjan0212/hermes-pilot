@@ -96,3 +96,11 @@ private func step(_ id: String, _ line: String) -> Step {
     #expect(!tasks.contains { $0.id == "stale" })
     #expect(tasks.contains { $0.title == "B" && $0.state == "active" })
 }
+
+@Test func tokensShowOnlyAfterTheBrainReportsThem() {
+    var t = TaskRecord(id: "1", title: "T", state: "active", started: Date(timeIntervalSince1970: 0), mode: "background")
+    #expect(t.tokensLabel == nil)
+    t.tokensIn = 12840
+    t.tokensOut = 912
+    #expect(t.tokensLabel == "12.8K in · 912 out")
+}

@@ -40,6 +40,7 @@ public enum EventType {
     public static let say = "say"
     public static let taskUpdated = "task.updated"
     public static let clockReport = "clock.report"
+    public static let usageReport = "usage.report"
     public static let error = "error"
 }
 
@@ -686,6 +687,12 @@ public struct ClockReport: Codable, Equatable, Sendable {
     public var disp: Double?
     public var app: Double?
     public var fb: Double?
+}
+
+/// Model tokens the current task has used so far (running totals).
+public struct UsageReport: Codable, Equatable, Sendable {
+    public var input_tokens: Int
+    public var output_tokens: Int
 }
 
 public struct ErrorEvent: Codable, Equatable, Sendable {

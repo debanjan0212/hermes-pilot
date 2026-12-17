@@ -518,6 +518,10 @@ class Brain:
         if self.telemetry:
             self.telemetry.event(type_, **fields)
 
+    async def on_usage(self, input_tokens: int | None, output_tokens: int | None) -> None:
+        """A model turn ended with these token counts (None: the provider did
+        not say). The app session sends running totals to the client."""
+
     def _answers_prompt(self, keycode: int | None, at: float) -> bool:
         """Was a key pressed at `at` (time.monotonic, on the monitor's
         thread) part of the answer to a terminal confirmation? The loop may
@@ -1975,6 +1979,7 @@ class Brain:
             reordered_chunks=guard.reordered,
             restarts=guard.restarts,
         )
+        await self.on_usage(getattr(pt, "input_tokens", None), getattr(pt, "output_tokens", None))
         if skipped:
             shown = "; ".join(repr(raw[:80]) for raw in skipped[:5]) + ("; ..." if len(skipped) > 5 else "")
             self.feedback.append(

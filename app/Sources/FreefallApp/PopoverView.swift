@@ -289,6 +289,10 @@ struct PopoverView: View {
                     HStack {
                         Text(t.title).font(T.headline).foregroundStyle(P.ink).lineLimit(1)
                         Spacer()
+                        if let tokens = t.tokensLabel {
+                            Text(tokens).font(T.mono.monospacedDigit()).foregroundStyle(P.ink3)
+                                .accessibilityLabel("Tokens used: \(tokens)")
+                        }
                         Text(elapsed(t.duration)).font(T.mono.monospacedDigit()).foregroundStyle(P.ink2)
                         Button { state.stop() } label: {
                             HStack(spacing: 4) {
