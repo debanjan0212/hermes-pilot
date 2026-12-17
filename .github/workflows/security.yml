@@ -13,12 +13,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - run: pip install pre-commit && pre-commit run --all-files --show-diff-on-failure
 
   trivy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
@@ -30,4 +34,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: pip install semgrep==1.189.0 && semgrep scan --config p/default --error --metrics off
+        with:
+          persist-credentials: false
+      # Each skipped rule was checked by hand on the Freefall import (PR #2):
+      # - insecure-websocket: a JS rule hitting ws:// strings in Python/Rust/Swift. The brain link is loopback only and refuses other hosts.
+      # - non-literal-import: module names come from fixed tables (VENDORS etc.), unknown names are refused first.
+      # - httpsconnection-detected: audit note only. update.py uses its own TLS context.
+      # - python37-compatibility: we need Python 3.11+.
+      # - ifs-tampering: build_dmg.sh sets IFS on purpose to split lines.
+      # docs/ is the marketing site, never shipped in the app.
+      - run: |
+          pip install semgrep==1.189.0
+          semgrep scan --config p/default --error --metrics off --exclude docs \
+            --exclude-rule javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket \
+            --exclude-rule python.lang.security.audit.non-literal-import.non-literal-import \
+            --exclude-rule python.lang.security.audit.httpsconnection-detected.httpsconnection-detected \
+            --exclude-rule python.lang.compatibility.python37.python37-compatibility-importlib2 \
+            --exclude-rule bash.lang.security.ifs-tampering.ifs-tampering
