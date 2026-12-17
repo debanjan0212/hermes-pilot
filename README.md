@@ -8,7 +8,19 @@ Plan board: https://claude.ai/artifact/JfAsuCKpQE5dSTTAqASdx9
 
 ## Status
 
-Base setup only: security scans, pre-commit and repo rules. No app code yet.
+Freefall imported as-is from upstream commit `301ada2` (17 Dec 2026). Our changes go on top.
+Freefall's own docs: [docs/upstream/FREEFALL-README.md](docs/upstream/FREEFALL-README.md).
+License: MIT, kept as upstream wrote it in [LICENSE](LICENSE).
+
+## Run it on your Mac
+
+```bash
+make app      # build the brain and Freefall.app
+make doctor   # check permissions, keys and models
+make demo     # safe dry run, no key needed
+```
+
+Keys go in your shell or macOS Keychain, never in files in this repo.
 
 ## Prerequisites
 
@@ -28,7 +40,7 @@ pre-commit install
 
 1. Make a branch from `main`
 2. Commit. Pre-commit runs gitleaks and basic checks
-3. Open a PR. CI runs gitleaks, Trivy and Semgrep
+3. Open a PR. CI runs gitleaks, Trivy, Semgrep and Freefall's own gate (lint, Python, Swift, Rust, audit)
 4. Merge only when CI is green
 
 ## Phases
