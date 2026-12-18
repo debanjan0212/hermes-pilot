@@ -33,8 +33,15 @@ struct TaskRecord: Identifiable, Codable, Equatable {
     var mode: String
     var notes: [String] = []
     var steps: [Step] = []
+    var tokensIn: Int?, tokensOut: Int?  // model tokens so far (usage.report)
     var duration: Double { (ended ?? Date()).timeIntervalSince(started) }
     var landed: Bool { state == "done" }
+    /// "12.8K in · 912 out", nil until the brain reports usage.
+    var tokensLabel: String? {
+        guard let i = tokensIn, let o = tokensOut else { return nil }
+        func short(_ n: Int) -> String { n < 1000 ? "\(n)" : String(format: "%.1fK", Double(n) / 1000) }
+        return "\(short(i)) in · \(short(o)) out"
+    }
 }
 
 /// A request waiting for the brain. A string literal is a typed request.
@@ -1023,6 +1030,7 @@ final class AppState: ObservableObject {
             if n.full != n.short { self?.showProblem(n.full) }
         }
         s.events.clock = { [weak self] c in self?.clock(c) }
+        s.events.usage = { [weak self] u in self?.usage(u) }
         s.events.log = { NSLog("Freefall: %@", $0) }
     }
 
@@ -1507,6 +1515,13 @@ final class AppState: ObservableObject {
         var s = Step(id: c.cmd_id, line: c.line, text: Step.words(for: c.line), status: out.ok ? .done : .failed, ok: out.ok, via: out.via)
         if let w = confirmStarted.removeValue(forKey: c.cmd_id) { s.waitedMs = Date().timeIntervalSince(w) * 1000 }
         TaskBook.record(s, session: brainSession, in: &tasks)
+    }
+
+    func usage(_ u: UsageReport) {
+        guard let i = TaskBook.activeIndex(session: brainSession, in: tasks) else { return }
+        tasks[i].tokensIn = u.input_tokens
+        tasks[i].tokensOut = u.output_tokens
+        HistoryStore.save(tasks, session: brainSession)
     }
 
     func clock(_ c: ClockReport) {

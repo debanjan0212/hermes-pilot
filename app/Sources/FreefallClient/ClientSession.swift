@@ -99,6 +99,7 @@ public struct SessionEvents {
     public var label: (LabelUpdated) -> Void = { _ in }
     public var task: (TaskUpdated) -> Void = { _ in }
     public var clock: (ClockReport) -> Void = { _ in }
+    public var usage: (UsageReport) -> Void = { _ in }
     public var say: (String) -> Void = { _ in }
     public var error: (ErrorEvent) -> Void = { _ in }
     public var commandDone: (WireCommand, ExecOutcome) -> Void = { _, _ in }
@@ -970,6 +971,8 @@ public final class ClientSession {
             }
         case EventType.clockReport:
             if let c = try? env.payload(ClockReport.self) { events.clock(c) }
+        case EventType.usageReport:
+            if let u = try? env.payload(UsageReport.self) { events.usage(u) }
         case EventType.error:
             if let e = try? env.payload(ErrorEvent.self) {
                 if e.code == "audio", e.speech_fallback == true, config.onDeviceSpeech != nil {

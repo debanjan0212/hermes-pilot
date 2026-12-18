@@ -409,6 +409,7 @@ def client_to_session(at, frame):
 class SessionBrain(Brain):
     recording: Recording | None = None
     _recoveries = 0
+    _tokens_in = _tokens_out = 0  # this task's model tokens (one SessionBrain runs one task)
     stops_on_refused_line = False  # _dispatch below stops or recovers on each line
 
     def __init__(self, *args, **kwargs):
@@ -627,6 +628,13 @@ class SessionBrain(Brain):
             app=c["app_response"],
             fb=c["feedback"],
         )
+
+    async def on_usage(self, input_tokens, output_tokens):
+        if input_tokens is None and output_tokens is None:
+            return
+        self._tokens_in += input_tokens or 0
+        self._tokens_out += output_tokens or 0
+        await self.executor.s.emit("usage.report", input_tokens=self._tokens_in, output_tokens=self._tokens_out)
 
     async def report_updates(self):
         """Re-send clocks that gained app response or feedback since."""
